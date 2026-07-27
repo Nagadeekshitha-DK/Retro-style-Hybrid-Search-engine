@@ -4,142 +4,193 @@
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Retro Search Engine</title>
 
     <link rel="stylesheet"
-        href="{{ url_for('static', filename='style.css') }}">
+          href="{{ url_for('static', filename='style.css') }}">
 
 </head>
 
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <h1>🔍 RETRO SEARCH ENGINE</h1>
+    <h1>🔍 RETRO SEARCH ENGINE</h1>
 
-        <p class="subtitle">
-            Search Indexed Websites
+    <p class="subtitle">
+        Hybrid Search Engine
+    </p>
+
+    <form action="/search" method="POST">
+
+        <input
+            type="text"
+            name="keyword"
+            placeholder="Search anything..."
+            value="{{ keyword if keyword else '' }}"
+            required>
+
+        <button type="submit">
+
+            Search
+
+        </button>
+
+    </form>
+
+    {% if keyword %}
+
+    <div class="search-header">
+
+        <h2>
+
+            Results for
+            "<span>{{ keyword }}</span>"
+
+        </h2>
+
+        <p class="search-info">
+
+            {{ result_count }} Local Result(s)
+
+            |
+
+            {{ search_time }} seconds
+
         </p>
-
-        <form action="/search" method="POST">
-
-            <input
-                type="text"
-                name="keyword"
-                placeholder="Search websites..."
-                value="{{ keyword if keyword else '' }}"
-                required>
-
-            <button type="submit">
-
-                Search
-
-            </button>
-
-        </form>
-
-        {% if keyword %}
-
-        <div class="search-header">
-
-            <h2>
-                Search Results for
-                "<span>{{ keyword }}</span>"
-            </h2>
-
-            <p class="search-info">
-
-                About
-                <strong>{{ result_count }}</strong>
-                result(s) found in
-
-                <strong>{{ search_time }}</strong>
-                seconds
-
-            </p>
-
-        </div>
-
-        {% endif %}
-
-
-        {% if results %}
-
-            {% for row in results %}
-
-            <div class="result-card">
-
-                <h3>
-
-                    {{ row[2] }}
-
-                </h3>
-
-                <a
-                    href="{{ row[1] }}"
-                    target="_blank">
-
-                    {{ row[1] }}
-
-                </a>
-
-                <p>
-
-                    {{ row[3][:350] }}...
-
-                </p>
-
-            </div>
-
-            {% endfor %}
-
-        {% elif keyword %}
-
-        <div class="no-results">
-
-            <h2>
-
-                No Results Found
-
-            </h2>
-
-            <p>
-
-                No pages matched
-
-                <strong>"{{ keyword }}"</strong>
-
-            </p>
-
-            <h3>
-
-                Suggestions
-
-            </h3>
-
-            <ul>
-
-                <li>Check your spelling.</li>
-
-                <li>Try another keyword.</li>
-
-                <li>Crawl more websites.</li>
-
-            </ul>
-
-        </div>
-
-        {% endif %}
 
     </div>
 
-    <footer>
+    {% endif %}
 
-        Version 2 • Custom Search Engine • Flask + MySQL
+    <!-- ================================= -->
+    <!-- LOCAL RESULTS -->
+    <!-- ================================= -->
 
-    </footer>
+    {% if results %}
+
+    <h2 class="section-title">
+
+        🔍 Local Results
+
+    </h2>
+
+    {% for row in results %}
+
+    <div class="result-card">
+
+        <h3>
+
+            {{ row[2] }}
+
+        </h3>
+
+        <a
+            href="{{ row[1] }}"
+            target="_blank">
+
+            {{ row[1] }}
+
+        </a>
+
+        <p>
+
+            {{ row[3][:300] }}...
+
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+    {% endif %}
+
+
+    <!-- ================================= -->
+    <!-- WEB RESULTS -->
+    <!-- ================================= -->
+
+    {% if web_results %}
+
+    <h2 class="section-title">
+
+        🌐 Web Results
+
+    </h2>
+
+    {% for item in web_results %}
+
+    <div class="result-card">
+
+        <h3>
+
+            {{ item.title }}
+
+        </h3>
+
+        <a
+            href="{{ item.link }}"
+            target="_blank">
+
+            {{ item.link }}
+
+        </a>
+
+        <p>
+
+            {{ item.snippet }}
+
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+    {% endif %}
+
+
+    <!-- ================================= -->
+    <!-- NO RESULTS -->
+    <!-- ================================= -->
+
+    {% if not results and not web_results and keyword %}
+
+    <div class="no-results">
+
+        <h2>
+
+            No Results Found
+
+        </h2>
+
+        <p>
+
+            No results found for
+
+            <strong>{{ keyword }}</strong>
+
+        </p>
+
+        <p>
+
+            Try another search keyword.
+
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<footer>
+
+    🚀 Version 3 • Hybrid Search Engine
+
+</footer>
 
 </body>
 

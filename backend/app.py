@@ -7,7 +7,6 @@ from flask import (
 import sys
 import os
 
-
 # Add project root folder
 sys.path.append(
     os.path.abspath(
@@ -18,10 +17,14 @@ sys.path.append(
     )
 )
 
+# Local Search
 from backend.search import search_document
 
+# Web Search
+from backend.web_search import web_search
 
-# Get the project's root folder
+
+# Get project root folder
 BASE_DIR = os.path.abspath(
     os.path.join(
         os.path.dirname(__file__),
@@ -44,7 +47,9 @@ app = Flask(
 )
 
 
+# -----------------------------------------
 # Home Page
+# -----------------------------------------
 @app.route("/")
 def home():
 
@@ -53,27 +58,39 @@ def home():
     )
 
 
+# -----------------------------------------
 # Search Page
+# -----------------------------------------
 @app.route("/search", methods=["POST"])
 def search():
 
     keyword = request.form["keyword"].strip()
 
-    # Get search results and search time
-    results, search_time = search_document(
+    # Local Search
+    local_results, search_time = search_document(
+        keyword
+    )
+
+    # Web Search
+    web_results = web_search(
         keyword
     )
 
     return render_template(
         "index.html",
-        results=results,
         keyword=keyword,
+        results=local_results,
+        web_results=web_results,
         search_time=search_time,
-        result_count=len(results)
+        result_count=len(local_results)
     )
 
 
+# -----------------------------------------
 # Run Flask
+# -----------------------------------------
 if __name__ == "__main__":
 
-    app.run(debug=True)
+    app.run(
+        debug=True
+    )

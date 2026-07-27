@@ -15,52 +15,97 @@ sys.path.append(
 from database.database_connection import connect_database
 
 
-# Search documents
+# ---------------------------------------------
+# Search Documents
+# ---------------------------------------------
 def search_document(keyword):
 
-    # Start timer
     start_time = time.time()
 
     connection = connect_database()
 
     cursor = connection.cursor()
 
-    query = """
+    keywords = keyword.strip().split()
+
+    where_conditions = []
+    ranking_parts = []
+    values = []
+
+    for word in keywords:
+
+        search_word = "%" + word + "%"
+
+        # WHERE condition
+        where_conditions.append(
+            "(title LIKE %s OR content LIKE %s)"
+        )
+
+        values.append(search_word)
+        values.append(search_word)
+
+        # Better Ranking
+        ranking_parts.append(
+            """
+            (
+                CASE
+                    WHEN LOWER(title) LIKE LOWER(%s)
+                    THEN 20
+                    ELSE 0
+                END
+            )
+            +
+            (
+                (
+                    LENGTH(LOWER(content))
+                    -
+                    LENGTH(
+                        REPLACE(
+                            LOWER(content),
+                            LOWER(%s),
+                            ''
+                        )
+                    )
+                )
+                /
+                LENGTH(%s)
+            )
+            """
+        )
+
+        values.append(search_word)
+        values.append(word)
+        values.append(word)
+
+    where_clause = " OR ".join(where_conditions)
+
+    ranking_query = " + ".join(ranking_parts)
+
+    query = f"""
     SELECT *,
-    (
-        (
-            LENGTH(LOWER(content))
-            - LENGTH(REPLACE(LOWER(content), LOWER(%s), ""))
-        ) / LENGTH(%s)
-    ) AS frequency
+    ({ranking_query}) AS score
 
     FROM documents
 
-    WHERE title LIKE %s
-    OR content LIKE %s
+    WHERE {where_clause}
 
-    ORDER BY frequency DESC
+    HAVING score >= 5
+
+    ORDER BY score DESC
     """
 
-    search_keyword = "%" + keyword + "%"
-
-    values = (
-        keyword,
-        keyword,
-        search_keyword,
-        search_keyword
-    )
-
-    cursor.execute(query, values)
+    cursor.execute(query, tuple(values))
 
     results = cursor.fetchall()
 
     cursor.close()
     connection.close()
 
-    # End timer
     end_time = time.time()
 
-    search_time = round(end_time - start_time, 4)
+    search_time = round(
+        end_time - start_time,
+        4
+    )
 
     return results, search_time
