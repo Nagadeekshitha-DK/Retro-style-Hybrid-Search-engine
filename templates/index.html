@@ -4,8 +4,7 @@
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Retro Search Engine</title>
 
@@ -41,6 +40,7 @@
 
     </form>
 
+
     {% if keyword %}
 
     <div class="search-header">
@@ -48,17 +48,24 @@
         <h2>
 
             Results for
+
             "<span>{{ keyword }}</span>"
 
         </h2>
 
         <p class="search-info">
 
-            {{ result_count }} Local Result(s)
+            🔍 Local :
+            {{ result_count }}
 
-            |
+            &nbsp;&nbsp;|&nbsp;&nbsp;
 
-            {{ search_time }} seconds
+            🌐 Web :
+            {{ web_count }}
+
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+
+            ⏱ {{ search_time }} sec
 
         </p>
 
@@ -66,11 +73,13 @@
 
     {% endif %}
 
+
+
     <!-- ================================= -->
     <!-- LOCAL RESULTS -->
     <!-- ================================= -->
 
-    {% if results %}
+    {% if strong_local %}
 
     <h2 class="section-title">
 
@@ -106,7 +115,32 @@
 
     {% endfor %}
 
+    {% elif keyword %}
+
+    <div class="no-results">
+
+        <h2>
+
+            No Strong Local Results Found
+
+        </h2>
+
+        <p>
+
+            No highly relevant pages were found in your local database.
+
+        </p>
+
+        <p>
+
+            Showing live web search results below.
+
+        </p>
+
+    </div>
+
     {% endif %}
+
 
 
     <!-- ================================= -->
@@ -152,11 +186,12 @@
     {% endif %}
 
 
+
     <!-- ================================= -->
     <!-- NO RESULTS -->
     <!-- ================================= -->
 
-    {% if not results and not web_results and keyword %}
+    {% if not strong_local and not web_results and keyword %}
 
     <div class="no-results">
 
@@ -168,15 +203,19 @@
 
         <p>
 
-            No results found for
+            No results were found for
 
-            <strong>{{ keyword }}</strong>
+            <strong>
+
+                {{ keyword }}
+
+            </strong>
 
         </p>
 
         <p>
 
-            Try another search keyword.
+            Please try another keyword.
 
         </p>
 

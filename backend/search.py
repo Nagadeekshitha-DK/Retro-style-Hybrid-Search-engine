@@ -26,77 +26,129 @@ def search_document(keyword):
 
     cursor = connection.cursor()
 
-    keywords = keyword.strip().split()
+    keywords = keyword.lower().split()
 
     where_conditions = []
-    ranking_parts = []
+    score_parts = []
     values = []
 
     for word in keywords:
 
-        search_word = "%" + word + "%"
+        like = "%" + word + "%"
 
-        # WHERE condition
+        # -----------------------------
+        # Search Conditions
+        # -----------------------------
         where_conditions.append(
-            "(title LIKE %s OR content LIKE %s)"
+            """
+            (
+                LOWER(title) LIKE %s
+                OR LOWER(url) LIKE %s
+                OR LOWER(content) LIKE %s
+            )
+            """
         )
 
-        values.append(search_word)
-        values.append(search_word)
+        values.extend([
+            like,
+            like,
+            like
+        ])
 
-        # Better Ranking
-        ranking_parts.append(
+        # -----------------------------
+        # Ranking
+        # -----------------------------
+        score_parts.append(
             """
             (
                 CASE
-                    WHEN LOWER(title) LIKE LOWER(%s)
-                    THEN 20
+
+                    WHEN LOWER(title)=LOWER(%s)
+                    THEN 100
+
+                    WHEN LOWER(title) LIKE %s
+                    THEN 60
+
                     ELSE 0
+
                 END
-            )
-            +
-            (
-                (
-                    LENGTH(LOWER(content))
-                    -
-                    LENGTH(
-                        REPLACE(
-                            LOWER(content),
-                            LOWER(%s),
-                            ''
-                        )
-                    )
-                )
-                /
-                LENGTH(%s)
+
+                +
+
+                CASE
+
+                    WHEN LOWER(url) LIKE %s
+                    THEN 40
+
+                    ELSE 0
+
+                END
+
+                +
+
+                CASE
+
+                    WHEN LOWER(content) LIKE %s
+                    THEN 5
+
+                    ELSE 0
+
+                END
             )
             """
         )
 
-        values.append(search_word)
-        values.append(word)
-        values.append(word)
+        values.extend([
+            word,
+            like,
+            like,
+            like
+        ])
 
     where_clause = " OR ".join(where_conditions)
 
-    ranking_query = " + ".join(ranking_parts)
+    score_clause = " + ".join(score_parts)
 
     query = f"""
     SELECT *,
-    ({ranking_query}) AS score
+    ({score_clause}) AS score
 
     FROM documents
 
     WHERE {where_clause}
 
-    HAVING score >= 5
+    HAVING score >= 40
 
-    ORDER BY score DESC
+    ORDER BY
+        score DESC,
+        title ASC
     """
 
-    cursor.execute(query, tuple(values))
+    cursor.execute(
+        query,
+        tuple(values)
+    )
 
     results = cursor.fetchall()
+
+    print("\n==============================")
+    print("SEARCH :", keyword)
+    print("LOCAL RESULTS :", len(results))
+
+    if results:
+
+        for row in results[:10]:
+
+            print("--------------------------------")
+            print("Title :", row[2])
+            print("URL   :", row[1])
+            print("Score :", row[-1])
+
+    else:
+
+        print("No Strong Local Results")
+
+    print("==============================\n")
 
     cursor.close()
     connection.close()
