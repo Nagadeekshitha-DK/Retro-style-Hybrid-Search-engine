@@ -3,17 +3,17 @@ import os
 from serpapi import GoogleSearch
 from dotenv import load_dotenv
 
-# -----------------------------------------
+
 # Load Environment Variables
-# -----------------------------------------
+
 load_dotenv()
 
 API_KEY = os.getenv("SERPAPI_KEY")
 
 
-# -----------------------------------------
+
 # Web Search using SerpAPI
-# -----------------------------------------
+
 def web_search(query):
 
     print("\n========================================")

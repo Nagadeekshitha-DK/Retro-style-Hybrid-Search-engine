@@ -94,7 +94,7 @@ def retrieve_documents():
 # retrieve_documents()
 
 
-# Check whether URL already exists
+
 # Check whether URL already exists
 def check_url_exists(url):
 

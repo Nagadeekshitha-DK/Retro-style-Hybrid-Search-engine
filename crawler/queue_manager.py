@@ -14,9 +14,9 @@ class QueueManager:
         # URLs already crawled
         self.visited = set()
 
-    # -------------------------------
+    
     # Add a new URL to the queue
-    # -------------------------------
+    
     def add_url(self, url):
 
         if (
@@ -27,9 +27,9 @@ class QueueManager:
 
             self.queue.append(url)
 
-    # -------------------------------
+    
     # Get next URL from the queue
-    # -------------------------------
+
     def get_next_url(self):
 
         if len(self.queue) == 0:
@@ -37,30 +37,30 @@ class QueueManager:
 
         return self.queue.popleft()
 
-    # -------------------------------
+    
     # Mark URL as visited
-    # -------------------------------
+    
     def mark_visited(self, url):
 
         self.visited.add(url)
 
-    # -------------------------------
+    
     # Queue size
-    # -------------------------------
+    
     def queue_size(self):
 
         return len(self.queue)
 
-    # -------------------------------
+    
     # Number of visited pages
-    # -------------------------------
+    
     def visited_count(self):
 
         return len(self.visited)
 
-    # -------------------------------
+
     # Can the crawler continue?
-    # -------------------------------
+    
     def can_continue(self):
 
         return (
@@ -68,9 +68,9 @@ class QueueManager:
             and len(self.visited) < self.max_pages
         )
 
-    # -------------------------------
+    
     # Display crawler status
-    # -------------------------------
+    
     def show_status(self):
 
         print("\n====================================")

@@ -15,9 +15,9 @@ sys.path.append(
 from database.database_connection import connect_database
 
 
-# ---------------------------------------------
+
 # Search Documents
-# ---------------------------------------------
+
 def search_document(keyword):
 
     start_time = time.time()
@@ -36,9 +36,9 @@ def search_document(keyword):
 
         like = "%" + word + "%"
 
-        # -----------------------------
+        
         # Search Conditions
-        # -----------------------------
+        
         where_conditions.append(
             """
             (

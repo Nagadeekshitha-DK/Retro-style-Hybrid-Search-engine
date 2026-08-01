@@ -19,20 +19,20 @@ sys.path.append(
     )
 )
 
-# -----------------------------------------
+
 # Local Search
-# -----------------------------------------
+
 from backend.search import search_document
 
-# -----------------------------------------
+
 # Web Search
-# -----------------------------------------
+
 from backend.web_search import web_search
 
 
-# -----------------------------------------
+
 # Project Root
-# -----------------------------------------
+
 BASE_DIR = os.path.abspath(
     os.path.join(
         os.path.dirname(__file__),
@@ -41,9 +41,9 @@ BASE_DIR = os.path.abspath(
 )
 
 
-# -----------------------------------------
+
 # Configure Flask
-# -----------------------------------------
+
 app = Flask(
     __name__,
     template_folder=os.path.join(
@@ -57,9 +57,9 @@ app = Flask(
 )
 
 
-# -----------------------------------------
+
 # Home Page
-# -----------------------------------------
+
 @app.route("/")
 def home():
 
@@ -68,9 +68,8 @@ def home():
     )
 
 
-# -----------------------------------------
 # Search Page
-# -----------------------------------------
+
 @app.route("/search", methods=["POST"])
 def search():
 
@@ -80,22 +79,22 @@ def search():
     print("USER SEARCH :", keyword)
     print("========================================")
 
-    # -------------------------------------
+    
     # Local Search
-    # -------------------------------------
+    
     local_results, search_time = search_document(
         keyword
     )
 
-    # Strong local results
+    
     strong_local = len(local_results) > 0
 
     print("Local Results :", len(local_results))
     print("Strong Local :", strong_local)
 
-    # -------------------------------------
+    
     # Web Search
-    # -------------------------------------
+    
     web_results = web_search(
         keyword
     )
@@ -103,9 +102,9 @@ def search():
     print("Web Results :", len(web_results))
     print("========================================\n")
 
-    # -------------------------------------
+    
     # Send Data to HTML
-    # -------------------------------------
+    
     return render_template(
         "index.html",
         keyword=keyword,
@@ -118,9 +117,9 @@ def search():
     )
 
 
-# -----------------------------------------
+
 # Run Flask
-# -----------------------------------------
+
 if __name__ == "__main__":
 
     app.run(

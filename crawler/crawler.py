@@ -33,17 +33,17 @@ from link_extractor import extract_internal_links
 from queue_manager import QueueManager
 
 
-# ---------------------------------------------
+
 # Configuration
-# ---------------------------------------------
-MAX_PAGES = 100
+
+MAX_PAGES = 500
 
 REQUEST_TIMEOUT = 10
 
 
-# ---------------------------------------------
+
 # Crawl Single Page
-# ---------------------------------------------
+
 def crawl_page(url, queue):
 
     print("\n========================================")
@@ -71,9 +71,9 @@ def crawl_page(url, queue):
             "html.parser"
         )
 
-        # --------------------------
+        
         # Extract Title
-        # --------------------------
+        
         if soup.title:
 
             title = soup.title.text.strip()
@@ -82,9 +82,9 @@ def crawl_page(url, queue):
 
             title = "No Title"
 
-        # --------------------------
+        
         # Extract Content
-        # --------------------------
+        
         raw_content = soup.get_text(
             separator=" ",
             strip=True
@@ -92,9 +92,9 @@ def crawl_page(url, queue):
 
         content = clean_text(raw_content)
 
-        # --------------------------
+        
         # Word Frequency
-        # --------------------------
+        
         frequency = word_frequency(content)
 
         print("\nTop 10 Words")
@@ -103,9 +103,9 @@ def crawl_page(url, queue):
 
             print(f"{word} : {count}")
 
-        # --------------------------
+        
         # Database
-        # --------------------------
+        
         if check_url_exists(url):
 
             update_document(
@@ -128,14 +128,14 @@ def crawl_page(url, queue):
 
             print("\nWebsite Indexed Successfully!")
 
-        # --------------------------
+        
         # Mark as Visited
-        # --------------------------
+        
         queue.mark_visited(url)
 
-        # --------------------------
+        
         # Extract Internal Links
-        # --------------------------
+        
         links = extract_internal_links(
             url,
             response.text
@@ -143,9 +143,9 @@ def crawl_page(url, queue):
 
         print("\nInternal Links Found :", len(links))
 
-        # --------------------------
+        
         # Add Links to Queue
-        # --------------------------
+    
         for link in links:
 
             queue.add_url(link)
@@ -157,23 +157,61 @@ def crawl_page(url, queue):
         queue.mark_visited(url)
 
     print("========================================")
-    # ---------------------------------------------
+    
 # Seed URLs
-# ---------------------------------------------
+
 seed_urls = [
 
+    # Python
     "https://www.python.org",
 
+    # Flask
+    "https://flask.palletsprojects.com",
+
+    # Django
     "https://www.djangoproject.com",
 
-    "https://flask.palletsprojects.com"
+    # FastAPI
+    "https://fastapi.tiangolo.com",
 
+    # NumPy
+    "https://numpy.org",
+
+    # Pandas
+    "https://pandas.pydata.org",
+
+    # Scikit-Learn
+    "https://scikit-learn.org",
+
+    # TensorFlow
+    "https://www.tensorflow.org",
+
+    # PyTorch
+    "https://pytorch.org",
+
+    # W3Schools
+    "https://www.w3schools.com",
+
+    # MDN Web Docs
+    "https://developer.mozilla.org",
+
+    # GeeksforGeeks
+    "https://www.geeksforgeeks.org",
+
+    # Real Python
+    "https://realpython.com",
+
+    # DigitalOcean Tutorials
+    "https://www.digitalocean.com/community/tutorials",
+
+    # Git Documentation
+    "https://git-scm.com/docs"
 ]
 
 
-# ---------------------------------------------
+
 # Initialize Queue
-# ---------------------------------------------
+
 queue = QueueManager(
     max_pages=MAX_PAGES
 )
@@ -184,9 +222,9 @@ for url in seed_urls:
     queue.add_url(url)
 
 
-# ---------------------------------------------
+
 # Start Crawling
-# ---------------------------------------------
+
 print("\n========================================")
 print("RETRO SEARCH ENGINE CRAWLER")
 print("========================================")
@@ -208,9 +246,9 @@ while queue.can_continue():
     queue.show_status()
 
 
-# ---------------------------------------------
+
 # Crawling Completed
-# ---------------------------------------------
+
 print("\n========================================")
 print("CRAWLING COMPLETED")
 print("========================================")
